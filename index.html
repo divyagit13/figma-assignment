@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Figma → Static HTML (Pixel-perfect)</title>
+  <!-- Fonts used in the Figma file -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* -------------------------
+       Global variables & reset
+       ------------------------- */
+    :root{
+      --page-width: 1440px; /* design width */
+      --primary: #FA1239;
+      --neutral-500: #000000;
+      --muted: #666666;
+      --card-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Figtree',system-ui,Arial;}
+    img{display:block;max-width:100%;}
+
+    /* Center page and keep design max width */
+    .page{
+      max-width:var(--page-width);
+      margin:0 auto;
+      position:relative;
+      min-height:100vh;
+      background:#fff;
+      padding:0;
+    }
+
+    /* --------- Header (Frame 33) ---------- */
+    header{
+      height:100px; /* exact from spec */
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 100px; /* exact from spec */
+      background:#FFFFFF;
+      position:relative;
+      z-index:10;
+    }
+    .brand{display:flex;align-items:center;gap:16px}
+    .nav{display:flex;gap:24px;align-items:center}
+    .nav a{font-weight:500;font-size:18px;line-height:22px;color:#282828;text-decoration:none;text-transform:capitalize}
+    .cta{
+      background:var(--primary);
+      color:#fff;
+      padding:14px 22px;
+      border-radius:30px;
+      box-shadow:0 0 12px rgba(250,18,57,0.58);
+      font-weight:500;font-size:18px;line-height:22px;
+    }
+
+    /* --------- Hero (HeroSection2) ---------- */
+    .hero{
+      width:100%;
+      height:909px; /* exact from spec */
+      background:linear-gradient(261.18deg,#FFE7EB -0.46%,#FFBFCA 100.67%);
+      position:relative;
+      overflow:hidden;
+      display:flex;align-items:flex-start;justify-content:center;
+    }
+
+    .hero-inner{
+      max-width:1255px; /* matches Frame 567 left offset */
+      width:100%;
+      padding:50px 100px;
+      display:flex;gap:50px;align-items:flex-start;
+      position:relative;
+    }
+
+    /* Left column (marketing copy) */
+    .hero-content{
+      width:620px; /* exact */
+      display:flex;flex-direction:column;gap:24px;
+    }
+    .kicker{
+      display:inline-flex;align-items:center;padding:10px 20px;background:rgba(253,146,164,0.3);border-radius:6px;font-weight:600;font-size:18px;line-height:22px;width:154px;justify-content:center
+    }
+    h1{
+      font-size:64px;line-height:78px;font-weight:700;margin:0;color:var(--neutral-500);
+      text-transform:capitalize;
+    }
+    .lead{font-size:16px;line-height:34px;color:#000;margin:0;max-width:485px}
+
+    .hero-buttons{display:flex;gap:24px;margin-top:6px}
+    .btn-outline{
+      display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:30px;background:#fff;border:1px solid var(--primary);box-shadow:0 0 12px rgba(250,18,57,0.58);width:202px;height:46px;text-transform:uppercase;font-weight:500;font-size:18px;color:var(--primary)
+    }
+    .btn-primary{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:30px;background:var(--primary);box-shadow:0 0 12px rgba(250,18,57,0.58);width:157px;height:46px;text-transform:uppercase;font-weight:500;font-size:18px;color:#fff}
+
+    /* Right column (illustration + gradient circles + floating card) */
+    .hero-visual{
+      flex:1;min-width:380px;position:relative;height:700px;display:flex;align-items:flex-start;justify-content:center;
+    }
+    /* big radial ellipses from spec with absolute positions */
+    .ellipse-6{position:absolute;width:633.87px;height:633.88px;left:55%;top:120px;border-radius:50%;background:radial-gradient(55.26% 55.26% at 50% 44.74%,#FFE4E9 0%,#FFCBD4 100%);z-index:0}
+    .ellipse-5{position:absolute;width:476.45px;height:476.45px;left:59%;top:200px;border-radius:50%;background:radial-gradient(50.11% 50.11% at 50.11% 49.89%,#FECDD5 0%,#FFE2E7 100%);z-index:1}
+    .hero-photo{position:absolute;left:56.5%;top:40px;width:506px;height:727px;background-image:url('portrait-happy-young-woman-standing-with-backpack-holding-books-mobile-phone-isolated-white-wall-removebg-preview.png');background-size:contain;background-repeat:no-repeat;z-index:2}
+
+    /* floating translucent stat card */
+    .stat-card{
+      position:absolute;left:50%;top:440px;transform:translateX(130%);width:350px;height:117px;background:rgba(255,255,255,0.79);backdrop-filter:blur(45.5px);border-radius:10px;display:flex;align-items:center;gap:20px;padding:20px
+    }
+    .stat-left{font-family:Inter,system-ui;font-weight:600;font-size:64px;line-height:77px;color:#1CB098}
+    .stat-right{display:flex;flex-direction:column;gap:8px}
+    .stat-stars{display:flex;gap:4px}
+    .stat-title{font-weight:600;font-size:24px;line-height:29px}
+
+    /* ---------- Secondary section (What you get) ---------- */
+    .section{padding:50px 100px 120px;background:#fff}
+    .section .title{font-size:44px;line-height:55px;font-weight:600;text-align:center;margin:0 0 10px}
+    .cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+    .card{width:298.75px;padding:20px;background:#fff;border-radius:20px;box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:18px}
+    .card h3{font-size:20px;margin:0}
+    .card p{font-size:18px;color:#595959;margin:0}
+
+    /* ---------------- Responsive (fluid) ---------------- */
+    /* We aim to be pixel perfect on desktop (>=1200px). Below that we scale using media queries. */
+    @media (max-width:1200px){
+      header{padding:0 40px}
+      .hero-inner{padding:40px}
+      .hero-content{width:52%}
+      .ellipse-6{left:60%}
+      .hero-photo{left:58%}
+      .stat-card{left:60%;transform:translateX(40%)}
+    }
+    @media (max-width:900px){
+      .hero{height:auto;padding-bottom:60px}
+      .hero-inner{flex-direction:column;align-items:center;padding:30px}
+      .hero-content{width:100%;text-align:center}
+      .hero-visual{width:100%;height:420px;margin-top:10px}
+      .ellipse-6,.ellipse-5,.hero-photo{position:relative;left:unset;top:unset;width:60%;height:auto;margin:0 auto}
+      .hero-photo{background-size:contain;height:320px}
+      .stat-card{position:relative;transform:none;left:unset;top:unset;margin-top:-40px}
+      header{height:80px;padding:0 20px}
+      .nav{display:none} /* simplified mobile nav for static file */
+    }
+
+    @media (max-width:480px){
+      h1{font-size:34px;line-height:44px}
+      .kicker{width:auto;padding:8px 12px}
+      .card{width:100%}
+      .hero-photo{height:220px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header (Frame 33) -->
+    <header>
+      <div class="brand">
+        <!-- simple brand mark; replace with the SVG exported from Figma if available -->
+        <div style="width:48px;height:48px;border-radius:8px;background:var(--primary)"></div>
+        <div style="font-weight:700">YourBrand</div>
+      </div>
+      <nav class="nav">
+        <a href="#">Home</a>
+        <a href="#">Courses</a>
+        <a href="#">Resources</a>
+        <a href="#">Pricing</a>
+      </nav>
+      <div class="cta">Contact</div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" role="region" aria-label="Hero">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="kicker">What you get</div>
+          <h1>Your Resume Deserves a yes let’s make it happen</h1>
+          <p class="lead">If your resume isn’t getting responses, it’s time for an upgrade. Get an ATS-optimized resume crafted by HR experts to help you land more interviews. Our resumes are designed to get your foot in the door and place your name at the top of the shortlist.</p>
+          <div class="hero-buttons">
+            <button class="btn-outline">Contact</button>
+            <button class="btn-primary">Contact</button>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="ellipse-6"></div>
+          <div class="ellipse-5"></div>
+          <div class="hero-photo"></div>
+
+          <div class="stat-card">
+            <div style="width:80px;height:80px;background:var(--primary);border-radius:10px"></div>
+            <div style="display:flex;flex-direction:column">
+              <div class="stat-left">4.9</div>
+              <div class="stat-right">
+                <div style="display:flex;gap:4px">
+                  <div style="width:17px;height:16px;background:#FFAB00"></div>
+                  <div style="width:17px;height:16px;background:#FFAB00"></div>
+                  <div style="width:17px;height:16px;background:#FFAB00"></div>
+                  <div style="width:17px;height:16px;background:#FFAB00"></div>
+                  <div style="width:17px;height:16px;background:#FFAB00"></div>
+                </div>
+                <div class="stat-title">Instructor Rating</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary section: What you get (Frame 567) -->
+    <section class="section">
+      <div style="max-width:1240px;margin:0 auto;text-align:center">
+        <div class="title">You’re not just another applicant and your resume shouldn’t look like one</div>
+        <div class="cards">
+          <article class="card">
+            <h3>A Resume Format That Gets You Interviews</h3>
+            <p>Get a professionally written, keyword-optimized resume that lands in recruiter inboxes.</p>
+          </article>
+
+          <article class="card">
+            <h3>A Resume Format That Gets You Interviews</h3>
+            <p>Get a professionally written, keyword-optimized resume that lands in recruiter inboxes.</p>
+          </article>
+
+          <article class="card">
+            <h3>A Resume Format That Gets You Interviews</h3>
+            <p>Get a professionally written, keyword-optimized resume that lands in recruiter inboxes.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
